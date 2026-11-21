@@ -6,6 +6,8 @@ Tenant ativo: CL001 Clínica Azul. E-mail `sanderolameda@gmail.com`. WhatsApp `+
 
 Site publicado: https://sander200.github.io/Medicare-SaaS/
 
+No celular, abra o site no Chrome e toque em **Instalar**. O ícone fica na tela inicial e abre como aplicativo, sem a barra do navegador.
+
 ## Executar
 
 ```bash

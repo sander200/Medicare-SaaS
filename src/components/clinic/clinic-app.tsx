@@ -157,6 +157,7 @@ export function ClinicApp() {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <InstallButton onHelp={() => setNotice("No Chrome do Android: menu ⋮ e depois Instalar app ou Adicionar à tela inicial.")} />
           {area === "pro" ? (
             <button className="btn btn-ghost" type="button" onClick={() => setArea("patient")}>
               Área do paciente
@@ -291,6 +292,53 @@ export function ClinicApp() {
         ) : null}
       </main>
     </div>
+  );
+}
+
+function InstallButton({ onHelp }: { onHelp: () => void }) {
+  const [promptEvent, setPromptEvent] = useState<Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> } | null>(null);
+  const [installed, setInstalled] = useState(false);
+
+  useEffect(() => {
+    const base = import.meta.env.BASE_URL || "/";
+    if (import.meta.env.PROD && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch(() => {});
+    }
+    const nav = navigator as Navigator & { standalone?: boolean };
+    if (window.matchMedia("(display-mode: standalone)").matches || nav.standalone) setInstalled(true);
+    const onPrompt = (event: Event) => {
+      event.preventDefault();
+      setPromptEvent(event as Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> });
+    };
+    const onInstalled = () => setInstalled(true);
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  if (installed) return null;
+
+  return (
+    <button
+      className="btn btn-primary"
+      type="button"
+      onClick={() => {
+        if (!promptEvent) {
+          onHelp();
+          return;
+        }
+        void promptEvent.prompt().then(async () => {
+          const choice = await promptEvent.userChoice;
+          if (choice.outcome === "accepted") setInstalled(true);
+          setPromptEvent(null);
+        });
+      }}
+    >
+      Instalar
+    </button>
   );
 }
 
