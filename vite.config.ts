@@ -146,7 +146,13 @@ function authPopupPlugin(): Plugin {
 // The dev server starts once `src/router.tsx` and `src/routes/` exist — see
 // AGENTS.md § "First scaffold".
 const pages = process.env.GITHUB_PAGES === "1";
-const pagesBase = `/${(process.env.PAGES_REPO || "Medicare-SaaS").replace(/^\/+|\/+$/g, "")}/`;
+function pagesBasePath() {
+  const explicit = process.env.PAGES_BASE;
+  if (explicit === "/" || explicit === "") return "/";
+  if (explicit) return `/${explicit.replace(/^\/+|\/+$/g, "")}/`;
+  return `/${(process.env.PAGES_REPO || "Medicare-SaaS").replace(/^\/+|\/+$/g, "")}/`;
+}
+const pagesBase = pagesBasePath();
 
 export default defineConfig(({ command, isPreview }) => ({
   base: pages ? pagesBase : "/",

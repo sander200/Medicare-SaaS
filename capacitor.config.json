@@ -1,0 +1,8 @@
+{
+  "appId": "br.com.clinicaazul",
+  "appName": "Clinic SaaS",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
